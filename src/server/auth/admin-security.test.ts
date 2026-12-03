@@ -146,7 +146,19 @@ describe("admin security boundary", () => {
 
   it("answers admin presence read-only, without redirects or identity", async () => {
     const routes = APP_CODE.filter((file) => /\/route\.(ts|tsx)$/.test(file));
-    expect(routes).toEqual(["src/app/admin/presence/route.ts"]);
+    // The only other routes: the Web-to-App association files (roadmap ⑤),
+    // GET only, with no session, Supabase or admin code.
+    expect(routes).toEqual([
+      "src/app/.well-known/apple-app-site-association/route.ts",
+      "src/app/.well-known/assetlinks.json/route.ts",
+      "src/app/admin/presence/route.ts",
+    ]);
+    for (const file of routes.filter((route) => route.startsWith("src/app/.well-known/"))) {
+      const source = (await readFile(file, "utf8")).replace(/^\s*\/\/.*$/gm, "");
+      expect([...source.matchAll(/export\s+(?:async\s+)?function\s+(\w+)/g)].map(([, name]) => name)).toEqual(["GET"]);
+      expect(source).not.toMatch(/admin|session|cookies|@supabase|\.rpc\(|\.from\(|redirect\(/);
+      expect(source).toContain('from "@/server/web-to-app"');
+    }
     const code = (await readFile("src/app/admin/presence/route.ts", "utf8")).replace(/^\s*\/\/.*$/gm, "");
     expect([...code.matchAll(/export\s+(?:async\s+)?function\s+(\w+)/g)].map(([, name]) => name)).toEqual(["GET"]);
     expect(code).toContain("isAdminRequest()");
