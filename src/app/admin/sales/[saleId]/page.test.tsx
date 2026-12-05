@@ -128,8 +128,18 @@ describe("AdminSaleDetailPage", () => {
   it("renders the review fields", async () => {
     mocks.getAdminSaleEvent.mockResolvedValue(SALE);
 
-    const html = await render();
+    // A published sale during its period (SALE runs 2026-11-04T11:00Z to
+    // 2026-11-10T17:00Z), so no past-end warning is shown whatever today is.
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-05T03:00:00Z"));
+    let html: string;
+    try {
+      html = await render();
+    } finally {
+      vi.useRealTimers();
+    }
 
+    expect(html).not.toContain("data-past-end");
     expect(html).toContain("候補セール");
     expect(html).toContain("楽天市場");
     expect(html).toContain('data-status="published"');
