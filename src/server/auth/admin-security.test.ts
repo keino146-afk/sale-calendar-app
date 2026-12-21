@@ -92,7 +92,9 @@ describe("admin security boundary", () => {
       "src/app/calendar/page.tsx",
       "src/app/not-found.tsx",
       "src/app/page.tsx",
+      "src/app/privacy/page.tsx",
       "src/app/sales/[saleId]/page.tsx",
+      "src/app/support/page.tsx",
       "src/components/SiteFooter.tsx",
     ]);
     expect(await readFile("src/app/layout.tsx", "utf8")).not.toContain("SiteFooter");
