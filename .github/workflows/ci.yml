@@ -28,11 +28,20 @@ jobs:
           HEAD_REF: ${{ github.head_ref }}
           HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
           BASE_REPOSITORY: ${{ github.repository }}
+        # release/web-ios-first-20261221 is a one-time exception for the first iOS
+        # release. Reusing it, or allowing any other branch, needs a new approval.
         run: |
-          if [ "$HEAD_REF" != "main" ] || [ "$HEAD_REPOSITORY" != "$BASE_REPOSITORY" ]; then
-            echo "Only pull requests from this repository's main branch may target production."
+          if [ -z "$HEAD_REF" ] || [ -z "$HEAD_REPOSITORY" ] || [ -z "$BASE_REPOSITORY" ] || [ "$HEAD_REPOSITORY" != "$BASE_REPOSITORY" ]; then
+            echo "Only pull requests from this repository may target production."
             exit 1
           fi
+          case "$HEAD_REF" in
+            "main" | "release/web-ios-first-20261221") ;;
+            *)
+              echo "Only this repository's main branch or release/web-ios-first-20261221 may target production."
+              exit 1
+              ;;
+          esac
 
       - name: Checkout
         uses: actions/checkout@v7
