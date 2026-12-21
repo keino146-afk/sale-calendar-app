@@ -1,6 +1,9 @@
-// Footer of the public pages (home, calendar, sale detail, 404). Not in the
-// root layout, so the admin area never shows it. Fixed text only: no contact
-// details, no data access.
+import Link from "next/link";
+
+// Footer of the public pages (home, calendar, sale detail, privacy, support,
+// 404). Not in the root layout, so the admin area never shows it. Fixed text
+// and two internal links only: the contact address itself is on the support
+// page, never here. No data access.
 
 export const SITE_DISCLAIMER = [
   "掲載情報は確認時点のものです。",
@@ -9,6 +12,11 @@ export const SITE_DISCLAIMER = [
 ] as const;
 
 export const SITE_OPERATOR = "運営：セールカレンダー運営";
+
+export const SITE_FOOTER_LINKS = [
+  { href: "/privacy", label: "プライバシーポリシー" },
+  { href: "/support", label: "サポート" },
+] as const;
 
 export function SiteFooter() {
   return (
@@ -20,6 +28,13 @@ export function SiteFooter() {
           </span>
         ))}
       </p>
+      <nav aria-label="サイト情報" className="flex gap-4">
+        {SITE_FOOTER_LINKS.map((link) => (
+          <Link key={link.href} href={link.href} className="underline">
+            {link.label}
+          </Link>
+        ))}
+      </nav>
       <p>{SITE_OPERATOR}</p>
     </footer>
   );
