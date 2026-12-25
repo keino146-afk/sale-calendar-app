@@ -81,6 +81,12 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
           >
             使用量の監視（Supabase）
           </Link>
+          <Link
+            href="/admin/affiliate"
+            className="rounded-2xl bg-white px-4 py-3 text-center text-[15px] font-semibold text-blue-600 shadow-sm ring-1 ring-black/5"
+          >
+            アフィリエイト設定
+          </Link>
           {/* The public page, to check how published sales look to visitors. */}
           <Link
             href="/calendar"

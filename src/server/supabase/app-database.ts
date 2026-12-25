@@ -74,6 +74,18 @@ export type RecordP6UsageCheckArgs = Omit<
   p_expected_valid: boolean | null;
 };
 
+// Affiliate admin RPCs (20261225090000_affiliate_links.sql): the expected
+// updated_at is null when saving a sale's first link, and when stopping (a
+// link or a switch turned off needs no loaded version).
+type NullableExpected = { p_expected_updated_at: string | null };
+type AffiliateNullableFunctions = {
+  [Name in "upsert_sale_affiliate_link" | "set_sale_affiliate_link_enabled" | "update_app_public_settings"]: Omit<
+    GeneratedPublic["Functions"][Name],
+    "Args"
+  > & { Args: Omit<GeneratedPublic["Functions"][Name]["Args"], "p_expected_updated_at"> & NullableExpected };
+};
+type AffiliateNullableFunctionName = keyof AffiliateNullableFunctions;
+
 export type AppDatabase = Omit<GeneratedDatabase, "public"> & {
   public: Omit<GeneratedPublic, "Tables" | "Functions"> & {
     Tables: Omit<GeneratedPublic["Tables"], "sale_events"> & {
@@ -81,9 +93,14 @@ export type AppDatabase = Omit<GeneratedDatabase, "public"> & {
     };
     Functions: Omit<
       GeneratedPublic["Functions"],
-      "import_collection_candidate" | "update_sale_event" | "admin_record_p6_usage_check" | LifecycleFunctionName
+      | "import_collection_candidate"
+      | "update_sale_event"
+      | "admin_record_p6_usage_check"
+      | LifecycleFunctionName
+      | AffiliateNullableFunctionName
     > &
-      LifecycleFunctions & {
+      LifecycleFunctions &
+      AffiliateNullableFunctions & {
         import_collection_candidate: Omit<GeneratedImportCandidate, "Args"> & { Args: ImportCollectionCandidateArgs };
         update_sale_event: Omit<GeneratedUpdateSaleEvent, "Args"> & { Args: UpdateSaleEventArgs };
         admin_record_p6_usage_check: Omit<GeneratedRecordP6UsageCheck, "Args"> & { Args: RecordP6UsageCheckArgs };

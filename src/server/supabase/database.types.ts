@@ -19,6 +19,20 @@ export type Database = {
                   Relationships: [
 
                   ]
+                },"app_public_settings": {
+                  Row: {
+                    "affiliate_amazon_android_enabled": boolean,"affiliate_amazon_ios_enabled": boolean,"affiliate_enabled": boolean,"affiliate_qoo10_android_enabled": boolean,"affiliate_qoo10_ios_enabled": boolean,"affiliate_rakuten_android_enabled": boolean,"affiliate_rakuten_ios_enabled": boolean,"id": number,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "affiliate_amazon_android_enabled"?: boolean,"affiliate_amazon_ios_enabled"?: boolean,"affiliate_enabled"?: boolean,"affiliate_qoo10_android_enabled"?: boolean,"affiliate_qoo10_ios_enabled"?: boolean,"affiliate_rakuten_android_enabled"?: boolean,"affiliate_rakuten_ios_enabled"?: boolean,"id"?: number,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "affiliate_amazon_android_enabled"?: boolean,"affiliate_amazon_ios_enabled"?: boolean,"affiliate_enabled"?: boolean,"affiliate_qoo10_android_enabled"?: boolean,"affiliate_qoo10_ios_enabled"?: boolean,"affiliate_rakuten_android_enabled"?: boolean,"affiliate_rakuten_ios_enabled"?: boolean,"id"?: number,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+
+                  ]
                 },"collection_candidates": {
                   Row: {
                     "content_hash": string,"description": string | null,"ends_at": string,"evidence_excerpt": string,"external_key": string,"first_seen_at": string,"id": string,"imported_sale_event_id": string | null,"is_date_only": boolean,"last_seen_at": string,"last_seen_content_hash": string,"parser_version": string,"retailer_id": string,"review_state": string,"source_changed": boolean,"source_checked_at": string,"source_id": string,"source_url": string,"starts_at": string,"title": string
@@ -58,6 +72,26 @@ isOneToOne: false
                   }
                   Relationships: [
 
+                  ]
+                },"sale_affiliate_links": {
+                  Row: {
+                    "approval_status": string,"approved_at": string | null,"approved_by": string | null,"created_at": string,"created_by": string | null,"id": string,"is_enabled": boolean,"provider": string,"sale_event_id": string,"updated_at": string,"updated_by": string | null,"url": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approval_status"?: string,"approved_at"?: string | null,"approved_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_enabled"?: boolean,"provider": string,"sale_event_id": string,"updated_at"?: string,"updated_by"?: string | null,"url": string
+                  }
+                  Update: {
+                    "approval_status"?: string,"approved_at"?: string | null,"approved_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_enabled"?: boolean,"provider"?: string,"sale_event_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"url"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sale_affiliate_links_sale_event_id_fkey"
+      columns: ["sale_event_id"]
+isOneToOne: true
+      referencedRelation: "sale_events"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"sale_event_audit": {
                   Row: {
@@ -105,7 +139,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "admin_get_p6_status":
+            "admin_get_affiliate_overview":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"admin_get_p6_status":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "admin_record_p6_monitoring_failure":
@@ -123,11 +160,17 @@ isOneToOne: false
 "admin_void_p6_usage_check":
 { Args: { "p_check_id": string,"p_expected_version": number,"p_reason": string }; Returns: undefined
                            },
+"approve_sale_affiliate_link":
+{ Args: { "p_expected_updated_at": string,"p_id": string }; Returns: undefined
+                           },
 "archive_sale_event":
 { Args: { "p_id": string }; Returns: undefined
                            },
 "current_user_is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"get_public_affiliate_link":
+{ Args: { "p_platform": string,"p_sale_event_id": string }; Returns: { "provider": string,"url": string }[]
                            },
 "import_collection_candidate":
 { Args: { "p_candidate_id": string,"p_description": string,"p_ends_at": string,"p_is_date_only": boolean,"p_retailer_id": string,"p_source_checked_at": string,"p_source_url": string,"p_starts_at": string,"p_title": string }; Returns: string
@@ -144,11 +187,23 @@ isOneToOne: false
 "reopen_sale_event":
 { Args: { "p_id": string }; Returns: undefined
                            },
+"revoke_sale_affiliate_link":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"set_sale_affiliate_link_enabled":
+{ Args: { "p_confirmed"?: boolean,"p_enabled": boolean,"p_expected_updated_at": string,"p_id": string }; Returns: undefined
+                           },
 "submit_collection_candidate":
 { Args: { "p_content_hash": string,"p_description": string,"p_ends_at": string,"p_evidence_excerpt": string,"p_external_key": string,"p_is_date_only": boolean,"p_parser_version": string,"p_retailer_id": string,"p_source_checked_at": string,"p_source_id": string,"p_source_url": string,"p_starts_at": string,"p_title": string }; Returns: string
                            },
+"update_app_public_settings":
+{ Args: { "p_confirmed"?: boolean,"p_enabled": boolean,"p_expected_updated_at": string,"p_setting": string }; Returns: undefined
+                           },
 "update_sale_event":
 { Args: { "p_description": string,"p_ends_at": string,"p_expected_updated_at": string,"p_id": string,"p_is_date_only": boolean,"p_published_confirmed": boolean,"p_source_checked_at": string,"p_source_url": string,"p_starts_at": string,"p_title": string }; Returns: undefined
+                           },
+"upsert_sale_affiliate_link":
+{ Args: { "p_expected_updated_at": string,"p_sale_event_id": string,"p_url": string }; Returns: string
                            }
           }
           Enums: {
