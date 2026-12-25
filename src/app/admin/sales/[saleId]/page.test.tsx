@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => {
     requireAdmin: vi.fn(),
     getAdminSaleEvent: vi.fn(),
     getLatestRejectReason: vi.fn(),
+    getSaleAffiliateLink: vi.fn(),
     notFound: vi.fn(() => {
       throw NOT_FOUND;
     }),
@@ -31,6 +32,7 @@ vi.mock("@/server/data/admin-sale-events", () => ({
   getAdminSaleEvent: mocks.getAdminSaleEvent,
   getLatestRejectReason: mocks.getLatestRejectReason,
 }));
+vi.mock("@/server/data/admin-affiliate", () => ({ getSaleAffiliateLink: mocks.getSaleAffiliateLink }));
 // Each mocked Server Action renders as a distinct form URL (React's
 // $$FORM_ACTION hook; name: null adds no hidden field), so a test can tell
 // which action a form is wired to.
@@ -86,12 +88,13 @@ function actionLabels(html: string): string[] {
 beforeEach(() => {
   mocks.connection.mockResolvedValue(undefined);
   mocks.requireAdmin.mockResolvedValue(FAKE_CLIENT);
+  mocks.getSaleAffiliateLink.mockResolvedValue(null);
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
-  for (const mock of [mocks.connection, mocks.requireAdmin, mocks.getAdminSaleEvent, mocks.getLatestRejectReason]) {
+  for (const mock of [mocks.connection, mocks.requireAdmin, mocks.getAdminSaleEvent, mocks.getLatestRejectReason, mocks.getSaleAffiliateLink]) {
     mock.mockReset();
   }
   mocks.notFound.mockClear();
@@ -453,5 +456,45 @@ describe("AdminSaleDetailPage past-end warning", () => {
 
     expect(html).not.toContain("期間切れ");
     expect(html).not.toContain("data-past-end-notice");
+  });
+});
+
+describe("AdminSaleDetailPage affiliate summary", () => {
+  const LINK = {
+    id: "33333333-3333-4333-8333-333333333333",
+    provider: "rakuten",
+    url: "https://aff.example.test/hgc/x?m=SECRET_QUERY_1",
+    approvalStatus: "approved",
+    isEnabled: true,
+    approvedAt: "2026-12-25T01:00:00+00:00",
+    updatedAt: "2026-12-25T03:04:05.123456+00:00",
+  };
+
+  it("summarises the link state and links to the affiliate page, without the URL", async () => {
+    mocks.getAdminSaleEvent.mockResolvedValue(SALE);
+    mocks.getSaleAffiliateLink.mockResolvedValue(LINK);
+    const html = await render();
+    expect(mocks.getSaleAffiliateLink).toHaveBeenCalledWith(FAKE_CLIENT, SALE_ID);
+    expect(html).toContain('data-affiliate-summary="approved_enabled"');
+    expect(html).toContain("アフィリエイト：承認済み・有効");
+    expect(html).toContain(`href="/admin/sales/${SALE_ID}/affiliate"`);
+    expect(html).not.toContain("SECRET_QUERY_1");
+  });
+
+  it("shows 未登録 when the sale has no link", async () => {
+    mocks.getAdminSaleEvent.mockResolvedValue(SALE);
+    expect(await render()).toContain("アフィリエイト：未登録");
+  });
+
+  it("keeps the sale, its official link and its actions when the affiliate read fails", async () => {
+    mocks.getAdminSaleEvent.mockResolvedValue(SALE);
+    mocks.getSaleAffiliateLink.mockRejectedValue(new Error("relation does not exist SECRET_DETAIL"));
+    const html = await render();
+    expect(html).toContain('data-affiliate-summary="unavailable"');
+    expect(html).toContain("アフィリエイト：読み込めませんでした");
+    expect(html).toContain(SALE.title);
+    expect(html).toContain(SALE.sourceUrl);
+    expect(actionLabels(html)).toEqual(["終了する"]);
+    expect(html).not.toContain("SECRET_DETAIL");
   });
 });

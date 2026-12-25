@@ -111,7 +111,9 @@ describe("admin security boundary", () => {
     // Only the admin mutation forms use it (not login, logout or public pages).
     expect(await filesMatching(APP_CODE, /\bSubmitButton\b/)).toEqual([
       "src/app/admin/_components/SubmitButton.tsx",
+      "src/app/admin/affiliate/page.tsx",
       "src/app/admin/new/page.tsx",
+      "src/app/admin/sales/[saleId]/affiliate/page.tsx",
       "src/app/admin/sales/[saleId]/edit/page.tsx",
       "src/app/admin/sales/[saleId]/page.tsx",
       "src/app/admin/sales/[saleId]/reject/page.tsx",
@@ -119,7 +121,9 @@ describe("admin security boundary", () => {
     ]);
     // Those forms no longer have a plain submit button of their own.
     for (const page of [
+      "src/app/admin/affiliate/page.tsx",
       "src/app/admin/new/page.tsx",
+      "src/app/admin/sales/[saleId]/affiliate/page.tsx",
       "src/app/admin/sales/[saleId]/edit/page.tsx",
       "src/app/admin/sales/[saleId]/page.tsx",
       "src/app/admin/sales/[saleId]/reject/page.tsx",
@@ -229,6 +233,13 @@ describe("admin security boundary", () => {
       "admin_record_p6_monitoring_failure",
       "admin_stop_p6",
       "admin_resume_p6",
+      // Affiliate links (admin checked inside each RPC).
+      "admin_get_affiliate_overview",
+      "upsert_sale_affiliate_link",
+      "approve_sale_affiliate_link",
+      "set_sale_affiliate_link_enabled",
+      "revoke_sale_affiliate_link",
+      "update_app_public_settings",
     ]);
     const used = new Set<string>();
     for (const file of APP_CODE) {
@@ -247,8 +258,10 @@ describe("admin security boundary", () => {
     );
     expect(actionFiles).toEqual(
       expect.arrayContaining([
+        "src/app/admin/affiliate/actions.ts",
         "src/app/admin/new/actions.ts",
         "src/app/admin/sales/[saleId]/actions.ts",
+        "src/app/admin/sales/[saleId]/affiliate/actions.ts",
         "src/app/admin/usage/actions.ts",
       ]),
     );
@@ -381,6 +394,7 @@ describe("admin security boundary", () => {
     // Per-read abort signals (admin-read-timeout.ts) are used by the admin
     // screen-read modules only; no client-wide timeout exists.
     expect(await filesMatching(APP_CODE, /abortSignal\(|adminReadSignal/)).toEqual([
+      "src/server/data/admin-affiliate.ts",
       "src/server/data/admin-collection-candidates.ts",
       "src/server/data/admin-read-timeout.ts",
       "src/server/data/admin-sale-create.ts",

@@ -12,6 +12,8 @@ import {
   getLatestRejectReason,
   type AdminSaleEventDto,
 } from "@/server/data/admin-sale-events";
+import { getSaleAffiliateLink } from "@/server/data/admin-affiliate";
+import { LINK_STATE_LABELS, linkState, type LinkState } from "@/lib/affiliate-admin";
 import { formatJstDateTime } from "@/lib/jst";
 import { formatSalePeriod } from "@/lib/sale-display";
 import { isEditableSaleStatus, isSalePastEnd } from "@/lib/admin-sale-status";
@@ -79,6 +81,16 @@ export default async function AdminSaleDetailPage({
   if (sale === null) notFound();
 
   const pastEnd = isSalePastEnd(sale, new Date());
+
+  // Read on its own: a failure here only affects the affiliate summary, never
+  // the sale itself or its actions.
+  let affiliateState: LinkState | null;
+  try {
+    affiliateState = linkState(await getSaleAffiliateLink(supabase, sale.id));
+  } catch (affiliateError) {
+    console.error(`[admin] sale affiliate summary failed: ${affiliateError instanceof Error ? affiliateError.name : "UnknownError"}`);
+    affiliateState = null;
+  }
 
   const rows: { label: string; value: ReactNode }[] = [
     { label: "ショップ", value: sale.retailer.name },
@@ -161,6 +173,18 @@ export default async function AdminSaleDetailPage({
           <p className="break-all text-xs text-foreground/50">{sale.sourceUrl}</p>
         </section>
       </article>
+      <section
+        aria-label="アフィリエイト"
+        data-affiliate-summary={affiliateState ?? "unavailable"}
+        className="flex items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3 text-sm shadow-sm ring-1 ring-black/5"
+      >
+        <span>
+          アフィリエイト：{affiliateState === null ? "読み込めませんでした" : LINK_STATE_LABELS[affiliateState]}
+        </span>
+        <Link href={`/admin/sales/${sale.id}/affiliate`} className="font-semibold text-blue-600">
+          アフィリエイト設定
+        </Link>
+      </section>
       {isEditableSaleStatus(sale.status) ? (
         <Link
           href={`/admin/sales/${sale.id}/edit`}
