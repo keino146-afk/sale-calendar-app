@@ -87,6 +87,12 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
           >
             アフィリエイト設定
           </Link>
+          <Link
+            href="/admin/ads"
+            className="rounded-2xl bg-white px-4 py-3 text-center text-[15px] font-semibold text-blue-600 shadow-sm ring-1 ring-black/5"
+          >
+            広告設定（アプリのバナー広告）
+          </Link>
           {/* The public page, to check how published sales look to visitors. */}
           <Link
             href="/calendar"
