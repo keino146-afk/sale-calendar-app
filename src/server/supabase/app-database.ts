@@ -74,12 +74,17 @@ export type RecordP6UsageCheckArgs = Omit<
   p_expected_valid: boolean | null;
 };
 
-// Affiliate admin RPCs (20261225090000_affiliate_links.sql): the expected
-// updated_at is null when saving a sale's first link, and when stopping (a
-// link or a switch turned off needs no loaded version).
+// Affiliate admin RPCs (20261225090000_affiliate_links.sql) and the ads
+// switch RPC (20261228090000_ad_settings.sql): the expected updated_at is
+// null when saving a sale's first link, and when stopping (a link or a
+// switch turned off needs no loaded version).
 type NullableExpected = { p_expected_updated_at: string | null };
 type AffiliateNullableFunctions = {
-  [Name in "upsert_sale_affiliate_link" | "set_sale_affiliate_link_enabled" | "update_app_public_settings"]: Omit<
+  [Name in
+    | "upsert_sale_affiliate_link"
+    | "set_sale_affiliate_link_enabled"
+    | "update_app_public_settings"
+    | "update_app_ad_settings"]: Omit<
     GeneratedPublic["Functions"][Name],
     "Args"
   > & { Args: Omit<GeneratedPublic["Functions"][Name]["Args"], "p_expected_updated_at"> & NullableExpected };

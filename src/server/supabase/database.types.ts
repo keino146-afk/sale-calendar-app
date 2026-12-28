@@ -21,14 +21,14 @@ export type Database = {
                   ]
                 },"app_public_settings": {
                   Row: {
-                    "affiliate_amazon_android_enabled": boolean,"affiliate_amazon_ios_enabled": boolean,"affiliate_enabled": boolean,"affiliate_qoo10_android_enabled": boolean,"affiliate_qoo10_ios_enabled": boolean,"affiliate_rakuten_android_enabled": boolean,"affiliate_rakuten_ios_enabled": boolean,"id": number,"updated_at": string,"updated_by": string | null
+                    "ads_android_enabled": boolean,"ads_enabled": boolean,"ads_ios_enabled": boolean,"affiliate_amazon_android_enabled": boolean,"affiliate_amazon_ios_enabled": boolean,"affiliate_enabled": boolean,"affiliate_qoo10_android_enabled": boolean,"affiliate_qoo10_ios_enabled": boolean,"affiliate_rakuten_android_enabled": boolean,"affiliate_rakuten_ios_enabled": boolean,"id": number,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "affiliate_amazon_android_enabled"?: boolean,"affiliate_amazon_ios_enabled"?: boolean,"affiliate_enabled"?: boolean,"affiliate_qoo10_android_enabled"?: boolean,"affiliate_qoo10_ios_enabled"?: boolean,"affiliate_rakuten_android_enabled"?: boolean,"affiliate_rakuten_ios_enabled"?: boolean,"id"?: number,"updated_at"?: string,"updated_by"?: string | null
+                    "ads_android_enabled"?: boolean,"ads_enabled"?: boolean,"ads_ios_enabled"?: boolean,"affiliate_amazon_android_enabled"?: boolean,"affiliate_amazon_ios_enabled"?: boolean,"affiliate_enabled"?: boolean,"affiliate_qoo10_android_enabled"?: boolean,"affiliate_qoo10_ios_enabled"?: boolean,"affiliate_rakuten_android_enabled"?: boolean,"affiliate_rakuten_ios_enabled"?: boolean,"id"?: number,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "affiliate_amazon_android_enabled"?: boolean,"affiliate_amazon_ios_enabled"?: boolean,"affiliate_enabled"?: boolean,"affiliate_qoo10_android_enabled"?: boolean,"affiliate_qoo10_ios_enabled"?: boolean,"affiliate_rakuten_android_enabled"?: boolean,"affiliate_rakuten_ios_enabled"?: boolean,"id"?: number,"updated_at"?: string,"updated_by"?: string | null
+                    "ads_android_enabled"?: boolean,"ads_enabled"?: boolean,"ads_ios_enabled"?: boolean,"affiliate_amazon_android_enabled"?: boolean,"affiliate_amazon_ios_enabled"?: boolean,"affiliate_enabled"?: boolean,"affiliate_qoo10_android_enabled"?: boolean,"affiliate_qoo10_ios_enabled"?: boolean,"affiliate_rakuten_android_enabled"?: boolean,"affiliate_rakuten_ios_enabled"?: boolean,"id"?: number,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
 
@@ -139,7 +139,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "admin_get_affiliate_overview":
+            "admin_get_ad_settings":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"admin_get_affiliate_overview":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "admin_get_p6_status":
@@ -169,6 +172,9 @@ isOneToOne: false
 "current_user_is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"get_public_ad_settings":
+{ Args: { "p_platform": string }; Returns: boolean
+                           },
 "get_public_affiliate_link":
 { Args: { "p_platform": string,"p_sale_event_id": string }; Returns: { "provider": string,"url": string }[]
                            },
@@ -195,6 +201,9 @@ isOneToOne: false
                            },
 "submit_collection_candidate":
 { Args: { "p_content_hash": string,"p_description": string,"p_ends_at": string,"p_evidence_excerpt": string,"p_external_key": string,"p_is_date_only": boolean,"p_parser_version": string,"p_retailer_id": string,"p_source_checked_at": string,"p_source_id": string,"p_source_url": string,"p_starts_at": string,"p_title": string }; Returns: string
+                           },
+"update_app_ad_settings":
+{ Args: { "p_confirmed"?: boolean,"p_enabled": boolean,"p_expected_updated_at": string,"p_setting": string }; Returns: undefined
                            },
 "update_app_public_settings":
 { Args: { "p_confirmed"?: boolean,"p_enabled": boolean,"p_expected_updated_at": string,"p_setting": string }; Returns: undefined

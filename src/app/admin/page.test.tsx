@@ -197,6 +197,8 @@ describe("AdminPage", () => {
     expect(html).toContain("収集候補");
     expect(html).toContain('href="/admin/affiliate"');
     expect(html).toContain("アフィリエイト設定");
+    expect(html).toContain('href="/admin/ads"');
+    expect(html).toContain("広告設定（アプリのバナー広告）");
     // No extra query for the link.
     expect(mocks.listAdminSaleEvents).toHaveBeenCalledTimes(1);
     expect(mocks.countPendingSaleEvents).toHaveBeenCalledTimes(1);
