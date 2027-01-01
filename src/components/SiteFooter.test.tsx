@@ -14,10 +14,25 @@ describe("SiteFooter", () => {
     expect(html).toContain("運営：セールカレンダー運営");
   });
 
-  it("contains no contact details, links or data access", async () => {
+  it("links to the privacy policy and support pages, and to nothing else", () => {
     const html = renderToStaticMarkup(<SiteFooter />);
-    expect(html).not.toMatch(/@|mailto:|https?:|<a |株式会社|お問い合わせ/);
+    const links = [...html.matchAll(/<a [^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map(([, href, label]) => ({
+      href,
+      label,
+    }));
+    expect(links).toEqual([
+      { href: "/privacy", label: "プライバシーポリシー" },
+      { href: "/support", label: "サポート" },
+    ]);
+    expect(html.match(/<a /g)).toHaveLength(2);
+  });
+
+  it("contains no contact address, external link or data access", async () => {
+    const html = renderToStaticMarkup(<SiteFooter />);
+    expect(html).not.toMatch(/@|mailto:|https?:|株式会社/);
     const code = await readFile("src/components/SiteFooter.tsx", "utf8");
-    expect(code).not.toMatch(/["']use client["']|^import /m);
+    expect(code).not.toMatch(/["']use client["']/);
+    // next/link is the only import.
+    expect(code.match(/^import .*$/gm)).toEqual(['import Link from "next/link";']);
   });
 });
