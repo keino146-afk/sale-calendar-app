@@ -40,8 +40,9 @@ describe("app icons", () => {
     expect(data.length).not.toBe(25931);
   });
 
-  it("keeps only the generated icons and the approved Open Graph image in public/, and no source artwork", async () => {
-    expect((await readdir("public")).sort()).toEqual(["icons", "og"]);
+  it("keeps only the generated icons, the approved Open Graph image and app-ads.txt in public/, and no source artwork", async () => {
+    // app-ads.txt is checked in app-ads.test.ts.
+    expect((await readdir("public")).sort()).toEqual(["app-ads.txt", "icons", "og"]);
     expect((await readdir("public/icons")).sort()).toEqual(["icon-192.png", "icon-512.png", "icon-maskable-512.png"]);
     expect((await readdir("public/og")).sort()).toEqual(["sale-calendar-og-v1.png"]);
     for (const dir of ["src/app", "public", "public/icons", "public/og"]) {
