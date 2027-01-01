@@ -1,7 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import PrivacyPolicyPage, { metadata, REVISION_DATE } from "./page";
+import PrivacyPolicyPage, { metadata } from "./page";
+import { REVISION_DATE } from "./revision-date";
 
 // Fixed text only: rendered without any mock, because the page reads nothing.
 

@@ -3,17 +3,14 @@ import Link from "next/link";
 import { SiteFooter } from "@/components/SiteFooter";
 import { CONTACT_EMAIL, SITE_OPERATOR_NAME } from "@/lib/contact";
 import { publicPageMetadata } from "@/lib/site";
+import { REVISION_DATE } from "./revision-date";
 
 // The privacy policy for the website and the iOS app (linked from the app and
 // from App Store Connect). Fixed text only: no data access, no client code.
 // The enactment date is shown only once the first publication date is fixed
 // (it is not set before that). The same rule holds for the revision date:
-// REVISION_DATE stays null until the publication date of this revision is
-// fixed, and the page shows no revision date while it is null.
-
-// The publication date of the current revision, e.g. "2027年1月10日"; null
-// until it is fixed.
-export const REVISION_DATE: string | null = null;
+// REVISION_DATE (./revision-date) stays null until the publication date of
+// this revision is fixed, and the page shows no revision date while it is null.
 
 export const metadata: Metadata = publicPageMetadata({
   path: "/privacy",
